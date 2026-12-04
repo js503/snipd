@@ -1,0 +1,48 @@
+{
+  "name": "snipd",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Quick desktop screenshots for Windows and macOS",
+  "productName": "snipd",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check main.js && node --check preload.js && node --check renderer.js && node --check selection.js && node --check windows.js && node --check preferences.js && node --check markup.js && node --check recording.js && node --check ocr.js",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "app.stillshot.desktop",
+    "files": [
+      "*.js",
+      "*.html",
+      "*.css",
+      "package.json",
+      "*.woff2",
+      "space-grotesk-LICENSE",
+      "snipd-icon.png"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": "dmg",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "snipd records microphone audio when enabled for region recording."
+      }
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "asarUnpack": [
+      "node_modules/tesseract.js*/**",
+      "node_modules/@tesseract.js-data/**"
+    ],
+    "icon": "snipd-app-icon.png"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "tesseract.js": "7.0.0"
+  }
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stillshot · 10 interface studies</title>
+<link rel="stylesheet" href="gallery.css">
+<script src="gallery.js" defer></script>
+</head>
+<body>
+<main>
+<header class="gallery-title"><span>Stillshot</span><h1>10 interface studies</h1><p>Windows &amp; macOS · Capture and review</p></header>
+<div id="gallery"></div>
+<section class="baseline" aria-labelledby="baseline">
+<h2 id="baseline">Windows Snipping Tool baseline</h2>
+<dl>
+<dt>Capture</dt><dd>Rectangle, freeform, window and full display. Delayed capture, global screenshot and recording shortcuts, keyboard-driven selection and repeat last mode.</dd>
+<dt>Markup</dt><dd>Pen, highlighter, eraser, shapes, emoji, crop and undo/redo. Open in an external image editor for resize, rotate and additional editing.</dd>
+<dt>Text</dt><dd>Local OCR, select and copy text, copy all and quick redaction of email and phone numbers.</dd>
+<dt>Recording</dt><dd>Region recording, playback and save, system audio and microphone controls where supported, and an external editor handoff for captions and audio editing.</dd>
+<dt>Output</dt><dd>Clipboard, auto-save with a configurable folder, Save As, system sharing and printing.</dd>
+<dt>Platform-specific</dt><dd>Include equivalents for smart framing, the color picker and direct text extraction. Track GIF export and Click to Do separately as version- or device-specific features.</dd>
+</dl>
+<p><a href="https://support.microsoft.com/en-us/windows/apps/use-snipping-tool-to-capture-screenshots.">Microsoft Snipping Tool documentation</a></p>
+<h2>Performance requirements</h2>
+<p>For production, start with native capture and encoding on each OS, with a shared UI that uses the system webview. Load the editor and local OCR on demand. Stream recordings to disk, release capture buffers after export, and avoid a background capture stream. Measure idle memory, shortcut-to-selection latency and peak memory during high-resolution capture and recording on both platforms before choosing an implementation.</p>
+</section>
+</main>
+</body>
+</html>

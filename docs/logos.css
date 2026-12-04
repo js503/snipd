@@ -1,0 +1,17 @@
+body { background: #eae7df; }
+main { max-width: 1120px; margin: auto; padding: 22px 28px 28px; }
+header { display: flex; align-items: baseline; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+h1, p { margin: 0; }
+h1 { font-size: 37px; letter-spacing: -.075em; }
+#logos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 15px; }
+article { min-width: 0; background: var(--surface); border: 1px solid var(--line); box-shadow: inset 1px 1px #fff; }
+article h2 { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.mark { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 84px; background: var(--selected); color: var(--accent); }
+.mark svg { width: 37px; height: 37px; }
+.mark b { font-size: 34px; letter-spacing: -.08em; line-height: 1; }
+footer { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; border-top: 1px solid var(--line); }
+.small { display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid var(--line); }
+.small svg { width: 17px; height: 17px; }
+footer a { color: #43328c; font-size: 11px; }
+@media (max-width: 840px) { #logos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 510px) { #logos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

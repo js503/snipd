@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Select a region</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="selection.js" defer></script>
+</head>
+<body class="picker">
+  <img id="frame" alt="" draggable="false">
+  <div id="selection" hidden></div>
+  <svg class="trace" aria-hidden="true"><polyline id="trace"/></svg>
+  <div class="hint"><span id="instruction">Drag to capture</span> <kbd>Esc</kbd> to cancel</div>
+</body>
+</html>

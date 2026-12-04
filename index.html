@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>snipd</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="renderer.js" defer></script>
+  <script src="markup.js" defer></script>
+</head>
+<body class="dashboard">
+  <header class="masthead">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5 M7 15h4v-4h4V7h2"/></svg>
+      snipd
+    </div>
+    <div class="actions capture-actions">
+      <button id="screen">Display</button>
+      <button id="window">Window</button>
+      <button id="freeform">Freeform</button>
+      <button id="region" class="primary">Region</button><button id="record">Record</button>
+    </div>
+    <div class="actions">
+      <button id="ocr" disabled>Text</button><button id="print" disabled>Print</button><button id="markup" disabled>Markup</button>
+      <button id="copy" disabled>Copy image</button>
+      <button id="save" disabled>Save PNG</button>
+    </div>
+    <div id="edit-tools" class="actions" hidden><button data-tool="pen">Pen</button><button data-tool="highlight">Highlight</button><button data-tool="erase">Eraser</button><button data-tool="shape">Shapes</button><button data-tool="emoji">Emoji</button><button data-tool="crop">Crop</button><button data-tool="redact">Redact</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="cancel-edit">Cancel</button><button id="apply-edit">Apply</button></div>
+    <button id="delay">Delay · Off</button><button id="settings">Settings</button>
+  </header>
+  <main>
+    <dialog id="settings-panel">
+      <form id="preferences">
+        <h2>Settings</h2>
+        <label>Region shortcut <input name="region" required></label>
+        <label>Window shortcut <input name="window" required></label>
+        <label>Display shortcut <input name="screen" required></label>
+        <label><input type="checkbox" name="background"> Keep running after the window closes</label>
+        <label><input type="checkbox" name="autoSave"> Automatically save screenshots</label>
+        <label><input type="checkbox" name="microphone"> Record microphone audio</label>
+        <label id="system-audio"><input type="checkbox" name="systemAudio"> Record system audio</label>
+        <div class="folder"><span id="folder-label"></span><button type="button" id="folder">Choose folder</button><button type="button" id="reset-folder">Reset</button></div>
+        <p id="settings-message" role="status"></p>
+        <footer><button id="cancel-settings" type="button">Cancel</button><button class="primary">Apply</button></footer>
+      </form>
+    </dialog>
+    <dialog id="text-panel">
+      <h2>Text actions</h2>
+      <textarea id="ocr-text" rows="8" cols="38" aria-label="Recognized text" readonly></textarea>
+      <div class="actions"><button id="close-text">Close</button><button id="quick-redact">Quick redact</button><button id="copy-text">Copy text</button></div>
+    </dialog>
+    <dialog id="delay-panel"><form method="dialog" class="delay-options"><button value="0">Off</button><button value="1">1s</button><button value="2">2s</button><button value="3">3s</button><button value="4">4s</button><button value="5">5s</button><button value="10">10s</button></form></dialog>
+    <section aria-labelledby="preview-title" class="preview">
+      <div class="preview-bar"><h2 id="preview-title">Latest capture</h2><span id="size"></span></div>
+      <div class="stage">
+        <div id="empty"><span class="empty-mark" aria-hidden="true"></span><p>No capture yet</p></div>
+        <img id="image" alt="Latest screenshot" hidden>
+        <canvas id="editor" aria-label="Screenshot markup canvas" hidden></canvas>
+      </div>
+      <div class="toolbar"><span id="status" role="status">Ready</span></div>
+    </section>
+  </main>
+</body>
+</html>
