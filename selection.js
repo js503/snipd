@@ -1,5 +1,4 @@
 const api = window.snipd;
-const frame = document.getElementById('frame');
 const selection = document.getElementById('selection');
 const trace = document.getElementById('trace');
 const hint = document.getElementById('instruction');
@@ -7,11 +6,9 @@ let start;
 let points;
 let mode;
 
-api.frame().then(async source => {
-  mode = source.mode;
+api.mode().then(value => {
+  mode = value;
   hint.textContent = mode === 'freeform' ? 'Draw around the area to capture' : 'Drag to capture';
-  frame.src = source.image;
-  await frame.decode();
   api.ready();
 }).catch(api.cancel);
 
@@ -29,23 +26,6 @@ function bounds() {
   }), { left: innerWidth, top: innerHeight, right: 0, bottom: 0 });
 }
 
-function freeformPng(box) {
-  const sx = frame.naturalWidth / innerWidth;
-  const sy = frame.naturalHeight / innerHeight;
-  const left = Math.floor(box.left * sx);
-  const top = Math.floor(box.top * sy);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.ceil(box.right * sx) - left;
-  canvas.height = Math.ceil(box.bottom * sy) - top;
-  const ctx = canvas.getContext('2d');
-  ctx.beginPath();
-  points.forEach(({ x, y }, i) => ctx[i ? 'lineTo' : 'moveTo'](x * sx - left, y * sy - top));
-  ctx.closePath();
-  ctx.clip();
-  ctx.drawImage(frame, -left, -top);
-  return canvas.toDataURL();
-}
-
 window.addEventListener('keydown', event => {
   if (event.key === 'Escape') api.cancel();
 });
@@ -58,7 +38,8 @@ window.addEventListener('pointerdown', event => {
 window.addEventListener('pointermove', event => {
   if (start !== event.pointerId) return;
   if (mode === 'freeform') {
-    points.push(point(event));
+    const next = point(event);
+    if (points.length < 4095 && Math.hypot(next.x - points.at(-1).x, next.y - points.at(-1).y) >= 2) points.push(next);
     trace.setAttribute('points', points.map(({ x, y }) => `${x},${y}`).join(' '));
     return;
   }
@@ -84,7 +65,7 @@ window.addEventListener('pointerup', event => {
   api.commit({
     left: box.left / innerWidth, top: box.top / innerHeight,
     right: box.right / innerWidth, bottom: box.bottom / innerHeight,
-    mask: mode === 'freeform' ? freeformPng(box) : undefined
+    points: mode === 'freeform' ? points.map(({ x, y }) => [x / innerWidth, y / innerHeight]) : undefined
   });
 });
 window.addEventListener('pointercancel', () => api.cancel());

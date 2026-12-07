@@ -24,23 +24,55 @@
     <div class="actions">
       <button id="ocr" disabled>Text</button><button id="print" disabled>Print</button><button id="markup" disabled>Markup</button>
       <button id="copy" disabled>Copy image</button>
-      <button id="save" disabled>Save PNG</button>
+      <button id="save" disabled>Save As</button>
     </div>
     <div id="edit-tools" class="actions" hidden><button data-tool="pen">Pen</button><button data-tool="highlight">Highlight</button><button data-tool="erase">Eraser</button><button data-tool="shape">Shapes</button><button data-tool="emoji">Emoji</button><button data-tool="crop">Crop</button><button data-tool="redact">Redact</button><button id="undo">Undo</button><button id="redo">Redo</button><button id="cancel-edit">Cancel</button><button id="apply-edit">Apply</button></div>
     <button id="delay">Delay · Off</button><button id="settings">Settings</button>
   </header>
   <main>
-    <dialog id="settings-panel">
+    <dialog id="dashboard-window-picker" aria-labelledby="dashboard-window-title">
+      <header class="masthead"><h2 id="dashboard-window-title">Select a window</h2><button type="button" id="dismiss-window-picker">Cancel</button></header>
+      <p id="dashboard-window-status" role="status"></p>
+      <div id="dashboard-window-list" class="window-grid"></div>
+    </dialog>
+    <dialog id="settings-panel" aria-labelledby="settings-title">
       <form id="preferences">
-        <h2>Settings</h2>
-        <label>Region shortcut <input name="region" required></label>
-        <label>Window shortcut <input name="window" required></label>
-        <label>Display shortcut <input name="screen" required></label>
-        <label><input type="checkbox" name="background"> Keep running after the window closes</label>
-        <label><input type="checkbox" name="autoSave"> Automatically save screenshots</label>
-        <label><input type="checkbox" name="microphone"> Record microphone audio</label>
-        <label id="system-audio"><input type="checkbox" name="systemAudio"> Record system audio</label>
-        <div class="folder"><span id="folder-label"></span><button type="button" id="folder">Choose folder</button><button type="button" id="reset-folder">Reset</button></div>
+        <h2 id="settings-title">Settings</h2>
+        <div class="settings-tabs" role="tablist" aria-label="Settings sections">
+          <button type="button" id="capture-tab" role="tab" aria-selected="true" aria-controls="capture-settings">Capture</button>
+          <button type="button" id="shortcuts-tab" role="tab" aria-selected="false" aria-controls="shortcuts-settings" tabindex="-1">Shortcuts</button>
+          <button type="button" id="export-tab" role="tab" aria-selected="false" aria-controls="export-settings" tabindex="-1">Export</button>
+          <button type="button" id="recording-tab" role="tab" aria-selected="false" aria-controls="recording-settings" tabindex="-1">Recording</button>
+        </div>
+        <section class="settings-section" id="capture-settings" role="tabpanel" aria-labelledby="capture-tab">
+          <label><input type="checkbox" name="background"> Keep running after the window closes</label>
+          <label><input type="checkbox" name="quietCapture"> Copy and notify without reopening snipd</label>
+        </section>
+        <section class="settings-section" id="shortcuts-settings" role="tabpanel" aria-labelledby="shortcuts-tab" hidden>
+          <p id="shortcut-help">Select a shortcut field, then press the keys together.</p>
+          <label>Region shortcut <input name="region" readonly aria-describedby="shortcut-help" class="shortcut-field"></label>
+          <label>Window shortcut <input name="window" readonly aria-describedby="shortcut-help" class="shortcut-field"></label>
+          <label>Display shortcut <input name="screen" readonly aria-describedby="shortcut-help" class="shortcut-field"></label>
+        </section>
+        <section class="settings-section" id="export-settings" role="tabpanel" aria-labelledby="export-tab" hidden>
+          <label>Default image format
+            <select name="format"><option value="png">PNG · Lossless</option><option value="jpg">JPEG · Lossy</option></select>
+          </label>
+          <label>JPEG compression
+            <select name="jpegQuality">
+              <option value="95">Light · 95 quality</option>
+              <option value="80">Balanced · 80 quality</option>
+              <option value="60">Strong · 60 quality</option>
+            </select>
+          </label>
+          <p class="export-help">JPEG fills transparent areas with white. Use PNG for transparent freeform captures.</p>
+          <label><input type="checkbox" name="autoSave"> Automatically save screenshots</label>
+          <div class="folder"><span id="folder-label"></span><button type="button" id="folder">Choose folder</button><button type="button" id="reset-folder">Reset</button></div>
+        </section>
+        <section class="settings-section" id="recording-settings" role="tabpanel" aria-labelledby="recording-tab" hidden>
+          <label><input type="checkbox" name="microphone"> Record microphone audio</label>
+          <label id="system-audio"><input type="checkbox" name="systemAudio"> Record system audio</label>
+        </section>
         <p id="settings-message" role="status"></p>
         <footer><button id="cancel-settings" type="button">Cancel</button><button class="primary">Apply</button></footer>
       </form>

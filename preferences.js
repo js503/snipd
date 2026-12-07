@@ -1,10 +1,11 @@
 const { readFile, writeFile, rename } = require('node:fs/promises');
 const path = require('node:path');
+const { jpegQuality, saveFormat } = require('./image-export');
 
 const modes = ['region', 'window', 'screen', 'freeform'];
 const defaults = {
   keys: { region: 'CommandOrControl+Shift+F8', window: 'CommandOrControl+Shift+F9', screen: 'CommandOrControl+Shift+F10' },
-  folder: '', autoSave: false, background: true, microphone: false, systemAudio: false
+  folder: '', autoSave: false, format: 'png', jpegQuality: 80, background: true, quietCapture: false, microphone: false, systemAudio: false
 };
 
 function preferences(app, globalShortcut, capture) {
@@ -12,6 +13,7 @@ function preferences(app, globalShortcut, capture) {
   let value = structuredClone(defaults);
   const registered = new Map();
   let writing = false;
+  let paused = false;
 
   function bind(mode, key) {
     try {
@@ -23,13 +25,29 @@ function preferences(app, globalShortcut, capture) {
     }
   }
 
+  function unregister() {
+    globalShortcut.unregisterAll();
+    registered.clear();
+  }
+
   return {
     get value() { return value; },
     status: () => [...registered.keys()],
+    pause() {
+      if (paused || writing) return;
+      paused = true;
+      unregister();
+    },
+    resume() {
+      if (!paused) return;
+      paused = false;
+      if (!writing) for (const [mode, key] of Object.entries(value.keys)) bind(mode, key);
+    },
     async load() {
       try {
         const saved = JSON.parse(await readFile(file, 'utf8'));
-        value = { ...defaults, ...saved, keys: { ...defaults.keys, ...saved.keys } };
+        value = { ...defaults, ...saved, keys: { ...defaults.keys, ...saved.keys },
+          format: saveFormat(saved.format), jpegQuality: jpegQuality(saved.jpegQuality) };
       } catch (error) {
         if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) console.error(error.message);
       }
@@ -41,35 +59,35 @@ function preferences(app, globalShortcut, capture) {
       for (const mode of Object.keys(defaults.keys)) {
         const key = input.keys?.[mode]?.trim();
         if (typeof key !== 'string' || key.length > 80 ||
-            !/^(?:(?:CommandOrControl|Command|Control|Ctrl|Alt|Option|Shift|Super)\+)+(?:[A-Z0-9]|F(?:[1-9]|1[0-9]|2[0-4])|PrintScreen)$/i.test(key)) {
-          throw new Error('Enter a shortcut such as CommandOrControl+Shift+F8.');
+            !/^(?:(?:(?:CommandOrControl|Command|Control|Ctrl|Alt|Option|Shift|Super)\+)+[A-Z0-9]|(?:(?:CommandOrControl|Command|Control|Ctrl|Alt|Option|Shift|Super)\+)*(?:F(?:[1-9]|1[0-9]|2[0-4])|PrintScreen|Up|Down|Left|Right|Home|End|PageUp|PageDown|Insert|Delete|Space))$/i.test(key)) {
+          throw new Error('Choose a function key or hold a modifier and press another key.');
         }
         keys[mode] = key;
       }
-      const previous = [...registered.entries()];
-      const restore = () => {
-        globalShortcut.unregisterAll();
-        registered.clear();
-        previous.forEach(([mode, key]) => bind(mode, key));
-      };
       writing = true;
       try {
-        globalShortcut.unregisterAll();
-        registered.clear();
-        for (const [mode, key] of Object.entries(keys)) {
+        unregister();
+        const bindings = Object.entries(keys);
+        for (const [mode, key] of bindings.filter(([mode, key]) => key === value.keys[mode])) {
+          bind(mode, key);
+        }
+        for (const [mode, key] of bindings.filter(([mode, key]) => key !== value.keys[mode])) {
           if (!bind(mode, key)) throw new Error(`${key} is unavailable. Choose a different shortcut.`);
         }
         const next = {
           keys, folder: typeof input.folder === 'string' && path.isAbsolute(input.folder) ? input.folder : '',
-          autoSave: input.autoSave === true, background: input.background === true,
-          microphone: input.microphone === true, systemAudio: input.systemAudio === true
+          autoSave: input.autoSave === true, format: saveFormat(input.format), jpegQuality: jpegQuality(input.jpegQuality),
+          background: input.background === true,
+          quietCapture: input.quietCapture === true, microphone: input.microphone === true, systemAudio: input.systemAudio === true
         };
         await writeFile(file + '.tmp', JSON.stringify(next, null, 2));
         await rename(file + '.tmp', file);
         value = next;
+        if (paused) unregister();
         return value;
       } catch (error) {
-        restore();
+        unregister();
+        if (!paused) for (const [mode, key] of Object.entries(value.keys)) bind(mode, key);
         throw error;
       } finally {
         writing = false;
