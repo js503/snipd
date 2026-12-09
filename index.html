@@ -43,6 +43,7 @@
           <button type="button" id="shortcuts-tab" role="tab" aria-selected="false" aria-controls="shortcuts-settings" tabindex="-1">Shortcuts</button>
           <button type="button" id="export-tab" role="tab" aria-selected="false" aria-controls="export-settings" tabindex="-1">Export</button>
           <button type="button" id="recording-tab" role="tab" aria-selected="false" aria-controls="recording-settings" tabindex="-1">Recording</button>
+          <button type="button" id="updates-tab" role="tab" aria-selected="false" aria-controls="updates-settings" tabindex="-1">Updates</button>
         </div>
         <section class="settings-section" id="capture-settings" role="tabpanel" aria-labelledby="capture-tab">
           <label><input type="checkbox" name="background"> Keep running after the window closes</label>
@@ -77,6 +78,14 @@
         <section class="settings-section" id="recording-settings" role="tabpanel" aria-labelledby="recording-tab" hidden>
           <label><input type="checkbox" name="microphone"> Record microphone audio</label>
           <label id="system-audio"><input type="checkbox" name="systemAudio"> Record system audio</label>
+        </section>
+        <section class="settings-section" id="updates-settings" role="tabpanel" aria-labelledby="updates-tab" hidden>
+          <p id="update-version"></p>
+          <div class="update-actions">
+            <button type="button" id="check-update">Check for updates</button>
+            <button type="button" id="download-update" hidden>Download update</button>
+          </div>
+          <p id="update-status" role="status"></p>
         </section>
         <p id="settings-message" role="status"></p>
         <footer><button id="cancel-settings" type="button">Cancel</button><button class="primary">Apply</button></footer>

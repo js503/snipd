@@ -1,13 +1,13 @@
 {
   "name": "snipd",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "private": true,
   "description": "Quick desktop screenshots for Windows and macOS",
   "productName": "snipd",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "check": "node --check main.js && node --check preload.js && node --check renderer.js && node --check selection.js && node --check windows.js && node --check preferences.js && node --check markup.js && node --check recording.js && node --check ocr.js && node --check capture-image.js && node --check windows-capture.js && node --check image-export.js",
+    "check": "node --check main.js && node --check preload.js && node --check renderer.js && node --check selection.js && node --check windows.js && node --check preferences.js && node --check markup.js && node --check recording.js && node --check ocr.js && node --check capture-image.js && node --check windows-capture.js && node --check image-export.js && node --check updates.js",
     "dist": "electron-builder"
   },
   "build": {

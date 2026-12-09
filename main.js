@@ -1,11 +1,12 @@
 const { app, BrowserWindow, clipboard, ClipboardItem, desktopCapturer, dialog, globalShortcut,
-  ipcMain, Menu, nativeImage, screen, shell, systemPreferences, Tray } = require('electron');
+  ipcMain, Menu, nativeImage, net, screen, shell, systemPreferences, Tray } = require('electron');
 const { open, rename, unlink, writeFile } = require('node:fs/promises');
 const { randomUUID } = require('node:crypto');
 const path = require('node:path');
 const { modes, preferences } = require('./preferences');
 const { cropSelection } = require('./capture-image');
 const { encode, formats, saveTarget } = require('./image-export');
+const { checkForUpdate } = require('./updates');
 let windowsCapture;
 if (process.platform === 'win32') {
   try { windowsCapture = require('./windows-capture'); }
@@ -26,6 +27,7 @@ let recording;
 let readingText = false;
 let toast;
 let toastTimer;
+let availableUpdate;
 
 function createWindow(options) {
   return new BrowserWindow({
@@ -275,6 +277,15 @@ function trusted(channel, owner, handler) {
 const ui = (channel, handler) => trusted(channel, () => dashboard, handler);
 const picker = (channel, handler) => trusted(channel, () => overlay, handler);
 ui('dashboard:state', snapshot);
+ui('dashboard:update-version', () => app.getVersion());
+ui('dashboard:update-check', async () => {
+  availableUpdate = undefined;
+  availableUpdate = await checkForUpdate(net.fetch, app.getVersion(), process.platform, process.arch);
+  return availableUpdate;
+});
+ui('dashboard:update-download', () => {
+  if (availableUpdate?.update) return shell.openExternal(availableUpdate.url);
+});
 ui('dashboard:window-list', async () => {
   dashboardWindows = (windowsCapture ? windowsCapture.windows() : await getSources('window', false))
     .filter(item => item.name && item.name !== 'snipd' && item.name !== 'Select a window');
