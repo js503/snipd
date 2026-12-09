@@ -34,7 +34,46 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npm run dist -- ${{ matrix.flags }} --publish never
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        run: npm run dist -- ${{ matrix.flags }} --publish never
+      - name: Build, sign, and notarize Mac installer
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          MAC_NOTARY_KEY_BASE64: ${{ secrets.MAC_NOTARY_KEY_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.MAC_NOTARY_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.MAC_NOTARY_ISSUER }}
+        run: |
+          for name in CSC_LINK CSC_KEY_PASSWORD MAC_NOTARY_KEY_BASE64 APPLE_API_KEY_ID APPLE_API_ISSUER; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing Mac signing or notarization credential: $name"
+              exit 1
+            fi
+          done
+          umask 077
+          export APPLE_API_KEY
+          APPLE_API_KEY="$(mktemp "$RUNNER_TEMP/snipd-notary-key.XXXXXX")"
+          trap 'rm -f "$APPLE_API_KEY"' EXIT
+          printf '%s' "$MAC_NOTARY_KEY_BASE64" | base64 -D > "$APPLE_API_KEY"
+          unset MAC_NOTARY_KEY_BASE64
+          npm run dist -- ${{ matrix.flags }} --publish never -c.forceCodeSigning=true
+      - name: Verify the app in the Mac disk image
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          images=(dist/*.dmg)
+          [[ "${#images[@]}" == 1 && -f "${images[0]}" ]]
+          mount="$(mktemp -d "$RUNNER_TEMP/snipd-dmg.XXXXXX")"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "${images[0]}"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$mount/snipd.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv --verbose=4 "$app" 2>&1 | grep -F 'Authority=Developer ID Application:'
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=2 "$app"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}

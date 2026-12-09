@@ -4,6 +4,7 @@ const invoke = name => (...args) => ipcRenderer.invoke(name, ...args);
 const listen = name => callback => ipcRenderer.on(name, (_event, value) => callback(value));
 
 contextBridge.exposeInMainWorld('snipd', {
+  version: invoke('dashboard:update-version'), checkUpdate: invoke('dashboard:update-check'), downloadUpdate: invoke('dashboard:update-download'),
   state: invoke('dashboard:state'), capture: invoke('dashboard:capture'),
   listWindows: invoke('dashboard:window-list'), clearWindows: invoke('dashboard:window-clear'),
   captureWindow: invoke('dashboard:window-capture'),

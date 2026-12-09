@@ -106,6 +106,27 @@ for (const [index, tab] of tabs.entries()) {
   });
 }
 
+api.version().then(version => { get('update-version').textContent = `Installed version: ${version}`; });
+action('check-update', async () => {
+  const check = get('check-update');
+  const download = get('download-update');
+  const message = get('update-status');
+  check.disabled = true;
+  download.hidden = true;
+  message.textContent = 'Checking GitHub…';
+  try {
+    const update = await api.checkUpdate();
+    message.textContent = update.update ? `snipd ${update.version} is available.` : 'You’re up to date.';
+    if (update.update) {
+      download.textContent = update.hasInstaller ? 'Download update' : 'View release';
+      download.hidden = false;
+    }
+  } catch (error) {
+    message.textContent = error.message.replace(/^Error invoking remote method '[^']+': Error: /, '');
+  } finally { check.disabled = false; }
+});
+action('download-update', api.downloadUpdate);
+
 const shortcutNames = {
   ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', ' ': 'Space'
 };
