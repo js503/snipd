@@ -12,9 +12,11 @@
 
 Turn on **Copy and notify without reopening snipd** to capture from a shortcut, see a brief confirmation, and stay in the app you were using.
 
-<p>
-  <img src="docs/snipd-windows.png" alt="snipd dashboard on Windows with a synthetic window capture" width="520">
-  <img src="docs/snipd-settings.png" alt="snipd Export settings with default image format and JPEG compression" width="310">
+<p align="center">
+  <img src="docs/snipd-windows.png" alt="snipd dashboard on Windows with a synthetic window capture" width="760">
+</p>
+<p align="center">
+  <img src="docs/snipd-settings.png" alt="snipd Export settings with default image format and JPEG compression" width="760">
 </p>
 
 ## Download snipd
