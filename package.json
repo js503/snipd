@@ -1,13 +1,13 @@
 {
   "name": "snipd",
-  "version": "0.2.1",
+  "version": "0.2.8",
   "private": true,
   "description": "Quick desktop screenshots for Windows and macOS",
   "productName": "snipd",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "check": "node --check main.js && node --check preload.js && node --check renderer.js && node --check selection.js && node --check windows.js && node --check preferences.js && node --check markup.js && node --check recording.js && node --check ocr.js",
+    "check": "node --check main.js && node --check preload.js && node --check renderer.js && node --check selection.js && node --check windows.js && node --check preferences.js && node --check markup.js && node --check recording.js && node --check ocr.js && node --check capture-image.js && node --check windows-capture.js && node --check image-export.js",
     "dist": "electron-builder"
   },
   "build": {
@@ -19,23 +19,29 @@
       "package.json",
       "*.woff2",
       "space-grotesk-LICENSE",
-      "snipd-icon.png"
+      "snipd-icon.png",
+      "snipd-app-icon.png"
     ],
     "mac": {
       "category": "public.app-category.utilities",
       "target": "dmg",
       "extendInfo": {
         "NSMicrophoneUsageDescription": "snipd records microphone audio when enabled for region recording."
-      }
+      },
+      "artifactName": "snipd-${version}-macos-${arch}.${ext}"
     },
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "artifactName": "snipd-${version}-windows-${arch}-setup.${ext}"
     },
     "asarUnpack": [
       "node_modules/tesseract.js*/**",
-      "node_modules/@tesseract.js-data/**"
+      "node_modules/@tesseract.js-data/**",
+      "node_modules/@koromix/**",
+      "node_modules/koffi/**"
     ],
-    "icon": "snipd-app-icon.png"
+    "icon": "snipd-app-icon.png",
+    "npmRebuild": false
   },
   "devDependencies": {
     "electron": "45.6.1",
@@ -44,5 +50,8 @@
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
     "tesseract.js": "7.0.0"
+  },
+  "optionalDependencies": {
+    "koffi": "3.4.0"
   }
 }

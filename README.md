@@ -1,40 +1,48 @@
-# snipd
+# Stop paying for screenshot apps.
 
-A desktop screenshot and region-recording app for Windows and macOS. The shared Pixel Office interface uses opaque surfaces, a bundled font, and a one-row toolbar.
+**snipd** is a free desktop screenshot and screen-recording app for Windows and macOS. No subscription. No account. Just a one-row toolbar, live selection, and a screenshot on your clipboard.
 
-![snipd dashboard on Windows](docs/snipd-windows.png)
+![Illustrated snipd demo showing a region selection followed by a clipboard confirmation](docs/snipd-capture.gif)
 
-## Run locally
+## Capture, copy, move on
 
-Install Node.js 22.12 or later, then run:
+| **Capture** | **Edit** | **Export** |
+| --- | --- | --- |
+| Live region and freeform selection, window or full display, capture delay, and WebM recording. | Pen, highlight, shapes, crop, undo, and offline English text extraction and redaction. | Copy immediately, auto-save to a folder, or choose lossless PNG and compressed JPEG. |
 
-```sh
-npm ci
-npm start
-```
+Turn on **Copy and notify without reopening snipd** to capture from a shortcut, see a brief confirmation, and stay in the app you were using.
 
-On macOS, allow **Screen Recording** for snipd in **System Settings → Privacy & Security**. An unpackaged development run may ask for access on behalf of Electron or your terminal. Quit and reopen the app after granting access.
+<p>
+  <img src="docs/snipd-windows.png" alt="snipd dashboard on Windows with a synthetic window capture" width="520">
+  <img src="docs/snipd-settings.png" alt="snipd Export settings with default image format and JPEG compression" width="310">
+</p>
 
-## Capture and edit
+## Download snipd
 
-- **Region** captures a drag selection on the display under the pointer. **Freeform** clips to a shape you draw. **Window** opens a visual picker. **Display** captures the display under the pointer. Press **Esc** to dismiss the picker.
-- **Delay** lets you arrange the screen before capture. **Record** saves a region recording as WebM at up to 1080p and 30 fps. The recording preview opens in your default player. Microphone audio is opt-in on both platforms, and system audio is optional on Windows.
-- **Markup** adds pen, highlight, rectangle, emoji, crop, and manual redaction. Undo and redo apply until you commit the edits.
-- **Text** uses offline English OCR, with selected-text copy and quick redaction of detected phone numbers and emails. Review redactions before sharing.
-- **Settings** configures the three global shortcuts, screenshot save folder, auto-save, and background mode. With background mode on, closing the dashboard frees its renderer and keeps the tray and global shortcuts active. Choose **Quit snipd** in the tray to exit.
+**[Download the latest release](https://github.com/js503/snipd/releases/latest)**
 
-![snipd shortcut and save-folder settings](docs/snipd-settings.png)
+| Platform | Installer |
+| --- | --- |
+| Windows | Run the Windows x64 setup executable. |
+| Mac with Apple silicon | Open the macOS arm64 DMG and drag snipd to Applications. |
+| Mac with Intel | Open the macOS x64 DMG and drag snipd to Applications. |
 
-| Mode | Windows default | macOS default |
+The initial builds are unsigned. On macOS, snipd needs **Screen Recording** access in **System Settings → Privacy & Security**.
+
+## Shortcuts
+
+| Capture | Windows | macOS |
 | --- | --- | --- |
 | Region | Ctrl + Shift + F8 | Cmd + Shift + F8 |
 | Window | Ctrl + Shift + F9 | Cmd + Shift + F9 |
 | Display | Ctrl + Shift + F10 | Cmd + Shift + F10 |
 
-## Build
+Customize shortcuts, launch at sign-in, and export defaults in **Settings**. Choose a dashboard, minimized, or tray-only login launch. For transparent freeform edges, choose PNG. JPEG fills those edges with white.
 
-Run `npm run check` for JavaScript syntax validation. Run `npm run dist` on Windows for NSIS or on macOS for DMG. Distribution signing and notarization require credentials.
+## Build and verify
 
-Recording streams chunks to disk, and OCR runs in a worker that exits after each job. snipd currently uses Electron, and macOS capture, appearance, and memory use still need validation on a Mac. Remaining parity work includes macOS system audio, captions and editing handoff, GIF export, and native sharing. The Windows development build measured 185 MiB of private memory with the dashboard open and 160 MiB with just the tray running. Treat those as a one-machine baseline.
+For development, install **Node.js 22.12 or later**, then run `npm ci` and `npm start`. Run `npm run check` to validate the JavaScript, or `npm run dist` to build a Windows NSIS installer or macOS DMG. Signing and notarization require platform credentials.
 
-[Explore the ten logo sketches and download their SVG icons](docs/logos.html).
+Windows capture and export have been tested. macOS capture and performance still need on-device verification. Recording is limited to 1080p at 30 fps, with optional microphone audio and Windows system audio.
+
+[Explore the Offset logo and the other Pixel Office concepts](docs/logos.html).
