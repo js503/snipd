@@ -2,10 +2,11 @@ const { readFile, writeFile, rename } = require('node:fs/promises');
 const path = require('node:path');
 const { jpegQuality, saveFormat } = require('./image-export');
 
+const startupModes = ['window', 'minimized', 'background'];
 const modes = ['region', 'window', 'screen', 'freeform'];
 const defaults = {
   keys: { region: 'CommandOrControl+Shift+F8', window: 'CommandOrControl+Shift+F9', screen: 'CommandOrControl+Shift+F10' },
-  folder: '', autoSave: false, format: 'png', jpegQuality: 80, background: true, quietCapture: false, microphone: false, systemAudio: false
+  folder: '', autoSave: false, format: 'png', jpegQuality: 80, background: true, startAtLogin: false, startupMode: 'window', quietCapture: false, microphone: false, systemAudio: false
 };
 
 function preferences(app, globalShortcut, capture) {
@@ -47,6 +48,7 @@ function preferences(app, globalShortcut, capture) {
       try {
         const saved = JSON.parse(await readFile(file, 'utf8'));
         value = { ...defaults, ...saved, keys: { ...defaults.keys, ...saved.keys },
+          startupMode: startupModes.includes(saved.startupMode) ? saved.startupMode : defaults.startupMode,
           format: saveFormat(saved.format), jpegQuality: jpegQuality(saved.jpegQuality) };
       } catch (error) {
         if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) console.error(error.message);
@@ -77,7 +79,9 @@ function preferences(app, globalShortcut, capture) {
         const next = {
           keys, folder: typeof input.folder === 'string' && path.isAbsolute(input.folder) ? input.folder : '',
           autoSave: input.autoSave === true, format: saveFormat(input.format), jpegQuality: jpegQuality(input.jpegQuality),
-          background: input.background === true,
+          startAtLogin: input.startAtLogin === true,
+          startupMode: startupModes.includes(input.startupMode) ? input.startupMode : defaults.startupMode,
+          background: input.background === true || (input.startAtLogin === true && input.startupMode === 'background'),
           quietCapture: input.quietCapture === true, microphone: input.microphone === true, systemAudio: input.systemAudio === true
         };
         await writeFile(file + '.tmp', JSON.stringify(next, null, 2));

@@ -46,6 +46,11 @@
         </div>
         <section class="settings-section" id="capture-settings" role="tabpanel" aria-labelledby="capture-tab">
           <label><input type="checkbox" name="background"> Keep running after the window closes</label>
+          <label><input type="checkbox" name="startAtLogin"> Start snipd when I sign in</label>
+          <label>At sign-in
+            <select name="startupMode"><option value="window">Open dashboard</option><option value="minimized">Start minimized</option><option value="background">Tray or menu bar only</option></select>
+          </label>
+          <p id="startup-help" class="export-help" hidden></p>
           <label><input type="checkbox" name="quietCapture"> Copy and notify without reopening snipd</label>
         </section>
         <section class="settings-section" id="shortcuts-settings" role="tabpanel" aria-labelledby="shortcuts-tab" hidden>

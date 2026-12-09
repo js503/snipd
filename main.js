@@ -34,9 +34,9 @@ function createWindow(options) {
   });
 }
 
-function showDashboard() {
+function showDashboard(mode = 'window') {
   if (!dashboard) {
-    dashboard = createWindow({ width: 940, height: 620, minWidth: 550, minHeight: 360, title: 'snipd', icon: path.join(__dirname, 'snipd-app-icon.png') });
+    dashboard = createWindow({ show: false, width: 940, height: 620, minWidth: 550, minHeight: 360, title: 'snipd', icon: path.join(__dirname, 'snipd-app-icon.png') });
     dashboard.on('closed', () => {
       prefs.resume();
       dashboard = undefined;
@@ -45,8 +45,11 @@ function showDashboard() {
     });
     dashboard.loadFile('index.html');
   }
-  dashboard.show();
-  dashboard.focus();
+  if (mode === 'minimized') dashboard.minimize();
+  else {
+    dashboard.show();
+    dashboard.focus();
+  }
 }
 
 function updateTray() {
@@ -301,16 +304,37 @@ ui('dashboard:window-capture', async (index, delay) => {
   }
 });
 ui('dashboard:capture', (mode, delay) => capture(mode, [0, 1, 2, 3, 4, 5, 10].includes(delay) ? delay : 0));
+const loginSupported = app.isPackaged && ['darwin', 'win32'].includes(process.platform);
+const loginOptions = process.platform === 'win32' ? { args: ['--snipd-login'] } : {};
+function settingsState() {
+  const login = loginSupported ? app.getLoginItemSettings(loginOptions) : {};
+  return {
+    ...prefs.value, startAtLogin: loginSupported ? login.openAtLogin : prefs.value.startAtLogin,
+    loginSupported, loginStatus: login.status, registered: prefs.status(),
+    systemAudioSupported: process.platform === 'win32'
+  };
+}
+
 ui('dashboard:settings', () => {
-  const registered = prefs.status();
+  const state = settingsState();
   prefs.pause();
-  return { ...prefs.value, registered, systemAudioSupported: process.platform === 'win32' };
+  return state;
 });
 ui('dashboard:settings-close', () => prefs.resume());
 ui('dashboard:settings-save', async input => {
   await prefs.save(input);
   updateTray();
-  return { ...prefs.value, registered: prefs.status(), systemAudioSupported: process.platform === 'win32' };
+  if (loginSupported) {
+    const { openAtLogin, status } = app.getLoginItemSettings(loginOptions);
+    if (prefs.value.startAtLogin !== openAtLogin && !(status === 'requires-approval' && prefs.value.startAtLogin)) {
+      app.setLoginItemSettings({ ...loginOptions, openAtLogin: prefs.value.startAtLogin });
+    }
+    const login = app.getLoginItemSettings(loginOptions);
+    if (prefs.value.startAtLogin !== login.openAtLogin && login.status !== 'requires-approval') {
+      throw new Error('Windows or macOS could not update the login item.');
+    }
+  }
+  return settingsState();
 });
 ui('dashboard:folder', async () => {
   const result = await dialog.showOpenDialog(dashboard, { properties: ['openDirectory', 'createDirectory'] });
@@ -469,7 +493,10 @@ if (!app.requestSingleInstanceLock()) {
     Menu.setApplicationMenu(null);
     await prefs.load();
     updateTray();
-    showDashboard();
+    const atLogin = loginSupported && (process.argv.includes('--snipd-login') ||
+      (process.platform === 'darwin' && app.getLoginItemSettings().wasOpenedAtLogin));
+    const mode = atLogin && prefs.value.startAtLogin ? prefs.value.startupMode : 'window';
+    if (mode !== 'background' || !prefs.value.background) showDashboard(mode);
     app.on('activate', () => { if (!capturing && !overlay) showDashboard(); });
   }).catch(report);
   app.on('window-all-closed', () => { if (quitting || !prefs.value.background) app.quit(); });

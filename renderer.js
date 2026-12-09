@@ -149,6 +149,14 @@ function showFolder(value) {
   folder = value;
   get('folder-label').textContent = value || 'Pictures folder';
 }
+function updateStartupMode() {
+  const { startAtLogin, startupMode, background } = form.elements;
+  startupMode.disabled = startAtLogin.disabled || !startAtLogin.checked;
+  if (startAtLogin.checked && startupMode.value === 'background') background.checked = true;
+}
+form.elements.startAtLogin.addEventListener('change', updateStartupMode);
+form.elements.startupMode.addEventListener('change', updateStartupMode);
+
 action('settings', async () => {
   if (settings.open) return;
   const prefs = await api.settings();
@@ -157,6 +165,15 @@ action('settings', async () => {
   form.elements.format.value = prefs.format;
   form.elements.jpegQuality.value = prefs.jpegQuality;
   form.elements.background.checked = prefs.background;
+  form.elements.startAtLogin.checked = prefs.startAtLogin || prefs.loginStatus === 'requires-approval';
+  form.elements.startAtLogin.disabled = !prefs.loginSupported;
+  const startupHelp = get('startup-help');
+  startupHelp.hidden = prefs.loginSupported && prefs.loginStatus !== 'requires-approval';
+  startupHelp.textContent = prefs.loginSupported
+    ? 'Approve snipd in macOS Login Items to finish setup.'
+    : 'Install snipd to enable startup at sign-in.';
+  form.elements.startupMode.value = prefs.startupMode;
+  updateStartupMode();
   form.elements.quietCapture.checked = prefs.quietCapture;
   form.elements.microphone.checked = prefs.microphone;
   form.elements.systemAudio.checked = prefs.systemAudio;
@@ -177,6 +194,7 @@ form.addEventListener('submit', async event => {
   try {
     const keys = Object.fromEntries(['region', 'window', 'screen'].map(mode => [mode, form.elements[mode].value]));
     await api.saveSettings({ keys, folder, autoSave: form.elements.autoSave.checked, background: form.elements.background.checked,
+      startAtLogin: form.elements.startAtLogin.checked, startupMode: form.elements.startupMode.value,
       format: form.elements.format.value, jpegQuality: Number(form.elements.jpegQuality.value),
       quietCapture: form.elements.quietCapture.checked, microphone: form.elements.microphone.checked, systemAudio: form.elements.systemAudio.checked });
     settings.close();

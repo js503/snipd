@@ -1,6 +1,6 @@
 {
   "name": "snipd",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "private": true,
   "description": "Quick desktop screenshots for Windows and macOS",
   "productName": "snipd",
@@ -27,10 +27,12 @@
       "target": "dmg",
       "extendInfo": {
         "NSMicrophoneUsageDescription": "snipd records microphone audio when enabled for region recording."
-      }
+      },
+      "artifactName": "snipd-${version}-macos-${arch}.${ext}"
     },
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "artifactName": "snipd-${version}-windows-${arch}-setup.${ext}"
     },
     "asarUnpack": [
       "node_modules/tesseract.js*/**",
