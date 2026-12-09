@@ -1,6 +1,6 @@
 {
   "name": "snipd",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "private": true,
   "description": "Quick desktop screenshots for Windows and macOS",
   "productName": "snipd",
