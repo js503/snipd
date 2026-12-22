@@ -11,7 +11,7 @@ function show(shot) {
   for (const id of ['copy', 'save', 'markup', 'ocr', 'print']) get(id).disabled = !hasCapture;
   if (hasCapture) {
     get('image').src = shot.preview;
-    get('size').textContent = `${shot.size.width} × ${shot.size.height} px`;
+    window.showBorderSize(shot.size);
   }
 }
 

@@ -19,6 +19,9 @@ let tray;
 let selection;
 let dashboardWindows;
 let latest;
+const { validateBorder, addBorder } = require('./border');
+let border = null;
+const framed = image => addBorder(image, border, nativeImage);
 let capturing = false;
 let quitting = false;
 let recorder;
@@ -118,8 +121,9 @@ function showCopyToast(display) {
   });
 }
 
-async function publish(image, options) {
-  if (image.isEmpty()) throw new Error('The selected capture was empty.');
+async function publish(original, options) {
+  if (original.isEmpty()) throw new Error('The selected capture was empty.');
+  const image = framed(original);
   let png;
   let copied = false;
   if (windowsCapture) {
@@ -136,9 +140,8 @@ async function publish(image, options) {
     // Let the clipboard and confirmation settle before encoding a full-resolution preview.
     if (copied) await new Promise(resolve => setImmediate(resolve));
     if (dashboard) {
-      png ??= image.toPNG();
-      latest = image;
-      dashboard.webContents.send('capture:updated', snapshot(png));
+      latest = original;
+      dashboard.webContents.send('capture:updated', snapshot(original === image ? png : undefined));
     }
     if (prefs.value.autoSave) {
       const { format, jpegQuality } = prefs.value;
@@ -161,10 +164,18 @@ async function getSources(type, thumbnails = true) {
     width: Math.max(...displays.map(d => Math.ceil(d.bounds.width * d.scaleFactor))),
     height: Math.max(...displays.map(d => Math.ceil(d.bounds.height * d.scaleFactor)))
   } : { width: 0, height: 0 };
-  const sources = await desktopCapturer.getSources({ types: [type], thumbnailSize });
+  let sources;
+  let captureError;
+  try {
+    sources = await desktopCapturer.getSources({ types: [type], thumbnailSize });
+  } catch (error) {
+    // macOS can reject the request before returning any sources.
+    captureError = error;
+  }
   if (process.platform === 'darwin' && systemPreferences.getMediaAccessStatus('screen') !== 'granted') {
     throw new Error('Allow Screen Recording for snipd in System Settings → Privacy & Security, then reopen snipd.');
   }
+  if (captureError) throw captureError;
   return sources;
 }
 
@@ -352,14 +363,19 @@ ui('dashboard:copy-text', value => {
 ui('dashboard:print', () => {
   if (latest) dashboard.webContents.print({ printBackground: false });
 });
-ui('dashboard:copy', () => latest && copyImage(latest));
+ui('dashboard:border', style => {
+  if (style !== undefined) border = validateBorder(style);
+  return border;
+});
+ui('dashboard:copy', () => latest && copyImage(framed(latest)));
 ui('dashboard:edit', async data => {
   if (!latest || typeof data !== 'string' || !data.startsWith('data:image/png;base64,') || data.length > 130_000_000) return;
   await publish(nativeImage.createFromDataURL(data));
 });
 ui('dashboard:save', async () => {
   if (!latest) return false;
-  const image = latest;
+  const original = latest;
+  const style = border;
   const { format, jpegQuality } = prefs.value;
   const other = format === 'jpg' ? 'png' : 'jpg';
   const { canceled, filePath } = await dialog.showSaveDialog(dashboard, {
@@ -367,7 +383,7 @@ ui('dashboard:save', async () => {
   });
   if (canceled || !filePath) return false;
   const output = saveTarget(filePath, format);
-  await writeFile(output.filePath, encode(image, output.format, jpegQuality), output.filePath === filePath ? undefined : { flag: 'wx' });
+  await writeFile(output.filePath, encode(addBorder(original, style, nativeImage), output.format, jpegQuality), output.filePath === filePath ? undefined : { flag: 'wx' });
   return output.format;
 });
 picker('selection:mode', () => selection?.mode);
@@ -490,7 +506,11 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', showDashboard);
   app.on('before-quit', () => { quitting = true; });
   app.whenReady().then(async () => {
-    Menu.setApplicationMenu(null);
+    if (process.platform === "darwin") {
+      Menu.setApplicationMenu(Menu.buildFromTemplate([
+        { role: "appMenu" }, { role: "editMenu" }, { role: "windowMenu" }
+      ]));
+    } else Menu.setApplicationMenu(null);
     await prefs.load();
     updateTray();
     const atLogin = loginSupported && (process.argv.includes('--snipd-login') ||

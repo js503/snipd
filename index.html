@@ -6,13 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>snipd</title>
   <link rel="stylesheet" href="style.css">
+  <script src="border-ui.js" defer></script>
   <script src="renderer.js" defer></script>
   <script src="markup.js" defer></script>
 </head>
 <body class="dashboard">
   <header class="masthead">
     <div class="brand">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12v12H4z M16 8h4v12H8v-4 M8 12h4V8"/></svg>
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor"><path fill-rule="evenodd" d="M7 6H49V34L33 50H7ZM15 14V27H21V20H28V14ZM32 33V46L45 33ZM54 16H60V43L44 59H17V54H37L54 37Z"/></svg>
       snipd
     </div>
     <div class="actions capture-actions">
@@ -89,8 +90,17 @@
     </dialog>
     <dialog id="delay-panel"><form method="dialog" class="delay-options"><button value="0">Off</button><button value="1">1s</button><button value="2">2s</button><button value="3">3s</button><button value="4">4s</button><button value="5">5s</button><button value="10">10s</button></form></dialog>
     <section aria-labelledby="preview-title" class="preview">
-      <div class="preview-bar"><h2 id="preview-title">Latest capture</h2><span id="size"></span></div>
+      <div class="preview-bar"><h2 id="preview-title">Latest capture</h2><span id="size"></span><div class="border-buttons"><button class="push" id="toggle">▣ &nbsp; Border</button><button id="more" aria-controls="border-panel" aria-expanded="false">Customize ▾</button></div></div>
       <div class="stage">
+        <div class="panel" id="border-panel" hidden>
+<div><strong>Border</strong><button id="reset" class="push">Reset</button></div>
+<div><label for="saved">Preset</label><select id="saved"></select></div>
+<div class="colors"></div>
+<div><input type=color id="color" aria-label="Custom color"><input id="hex" maxlength="7" aria-label="Hex color"><button id="drop" title="Sample a screen color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 6l4-4a3 3 0 0 1 4 4l-4 4M11 4l9 9M13 7L3 17l-1 5 5-1 10-10"/></svg> Pick</button></div>
+<div><label for="width">Width</label><input type=range id="width" min=1 max=24><output></output></div>
+<div><label for="radius">Radius</label><input type=range id="radius" min=0 max=48><output></output></div>
+<form id="border-form"><div class="rule"><input placeholder="Preset name" id="preset-name" aria-label="Preset name" maxlength=32 required><button class="primary">Save preset</button></div></form>
+<span id="notice" role="status"></span></div>
         <div id="empty"><span class="empty-mark" aria-hidden="true"></span><p>No capture yet</p></div>
         <img id="image" alt="Latest screenshot" hidden>
         <canvas id="editor" aria-label="Screenshot markup canvas" hidden></canvas>

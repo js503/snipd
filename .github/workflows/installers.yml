@@ -18,11 +18,11 @@ jobs:
             artifact: windows-x64
             output: dist/*-setup.exe
           - runner: macos-latest
-            flags: --mac --arm64
+            flags: --mac --arm64 --config.mac.identity=- --config.mac.type=distribution
             artifact: macos-arm64
             output: dist/*.dmg
           - runner: macos-latest
-            flags: --mac --x64
+            flags: --mac --x64 --config.mac.identity=- --config.mac.type=distribution
             artifact: macos-x64
             output: dist/*.dmg
     runs-on: ${{ matrix.runner }}

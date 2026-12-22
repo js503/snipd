@@ -1,50 +1,67 @@
-# Stop paying for screenshot apps.
-
-**snipd** is a free desktop screenshot and screen-recording app for Windows and macOS. No subscription. No account. Just a one-row toolbar, live selection, and a screenshot on your clipboard.
-
-![Illustrated snipd demo showing a region selection followed by a clipboard confirmation](docs/snipd-capture.gif)
-
-## Capture, copy, move on
-
-| **Capture** | **Edit** | **Export** |
-| --- | --- | --- |
-| Live region and freeform selection, window or full display, capture delay, and WebM recording. | Pen, highlight, shapes, crop, undo, and offline English text extraction and redaction. | Copy immediately, auto-save to a folder, or choose lossless PNG and compressed JPEG. |
-
-Turn on **Copy and notify without reopening snipd** to capture from a shortcut, see a brief confirmation, and stay in the app you were using.
-
 <p align="center">
-  <img src="docs/snipd-windows.png" alt="snipd dashboard on Windows with a synthetic window capture" width="760">
+  <img src="snipd-app-icon.png" width="92" height="92" alt="">
+</p>
+<h1 align="center">snipd</h1>
+<p align="center">
+  <strong>Drag to capture. Paste anywhere.</strong><br>
+  Free screenshots and screen recordings for Windows and macOS.<br>
+  No account. No subscription.
 </p>
 <p align="center">
-  <img src="docs/snipd-settings.png" alt="snipd Export settings with default image format and JPEG compression" width="760">
+  <a href="https://github.com/js503/snipd/releases/latest"><strong>Download snipd</strong></a>
+  &nbsp; · &nbsp; <a href="#quick-start">Quick start</a>
+  &nbsp; · &nbsp; <a href="#shortcuts">Shortcuts</a>
 </p>
 
-## Download snipd
+<p align="center">
+  <img src="docs/snipd-capture.gif" width="880" alt="A user selects a traffic chart, applies a saved purple border in snipd, and pastes it into a team update.">
+</p>
+<p align="center">
+  <em>Capture a chart, apply a saved border, and paste it into a team update.</em>
+</p>
 
-**[Download the latest release](https://github.com/js503/snipd/releases/latest)**
+## Quick start
 
-| Platform | Installer |
-| --- | --- |
-| Windows | Run the Windows x64 setup executable. |
-| Mac with Apple silicon | Open the macOS arm64 DMG and drag snipd to Applications. |
-| Mac with Intel | Open the macOS x64 DMG and drag snipd to Applications. |
+1. [Download the installer](https://github.com/js503/snipd/releases/latest) for your computer. On Windows, run the x64 setup file. On Mac, open the Apple silicon (`arm64`) or Intel (`x64`) DMG and drag snipd to Applications.
+2. Open snipd and choose **Region**. On Mac, allow snipd in **System Settings → Privacy & Security → Screen & System Audio Recording**, then quit and reopen it.
+3. Drag around what you want to share. Release to copy it, then paste into a chat, document, or issue.
 
-The initial builds are unsigned. On macOS, snipd needs **Screen Recording** access in **System Settings → Privacy & Security**.
+**Want to stay in the app you're using?** In **Settings → Capture**, enable **Copy and notify without reopening snipd**. Use a shortcut and watch for the clipboard confirmation.
+
+The public Mac installers use ad hoc signing and are not notarized. macOS may block launch or request Screen Recording access again after an update.
 
 ## Shortcuts
 
 | Capture | Windows | macOS |
 | --- | --- | --- |
-| Region | Ctrl + Shift + F8 | Cmd + Shift + F8 |
-| Window | Ctrl + Shift + F9 | Cmd + Shift + F9 |
-| Display | Ctrl + Shift + F10 | Cmd + Shift + F10 |
+| Region | Ctrl + Shift + F8 | ⌘ + Shift + F8 |
+| Window | Ctrl + Shift + F9 | ⌘ + Shift + F9 |
+| Display | Ctrl + Shift + F10 | ⌘ + Shift + F10 |
 
-Customize shortcuts, launch at sign-in, and export defaults in **Settings**. Choose a dashboard, minimized, or tray-only login launch. For transparent freeform edges, choose PNG. JPEG fills those edges with white.
+Change these in **Settings → Shortcuts**. Press **Esc** to cancel a selection.
 
-## Build and verify
+## Get more from a capture
 
-For development, install **Node.js 22.12 or later**, then run `npm ci` and `npm start`. Run `npm run check` to validate the JavaScript, or `npm run dist` to build a Windows NSIS installer or macOS DMG. Signing and notarization require platform credentials.
+- **Catch a menu before it disappears.** Set a delay of 1, 2, 3, 4, 5, or 10 seconds, then open the menu.
+- **Show exactly where to look.** Use **Markup** to draw, highlight, add shapes, crop, or cover sensitive details. Select **Apply** to copy the edited image.
+- **Copy words from an image.** **Text** recognizes English offline. Use **Quick redact** to cover detected email addresses and phone numbers, then review the result before sharing.
+- **Save a copy automatically.** Choose a folder and export format in **Settings → Export**. PNG keeps transparent freeform edges. JPEG fills them with white.
+- **Record a walkthrough.** Choose **Record** and drag over a region. Videos are saved as WebM at up to 1080p and 30 fps. Microphone audio is optional. System audio is available on Windows.
 
-Windows capture and export have been tested. macOS capture and performance still need on-device verification. Recording is limited to 1080p at 30 fps, with optional microphone audio and Windows system audio.
+### Use a border preset
 
-[Explore the Offset logo and the other Pixel Office concepts](docs/logos.html).
+Open **Customize** beside **Border**. Pick a screen color with the eyedropper or enter a hex value, adjust **Width** and **Radius**, then name the style and choose **Save preset**.
+
+Choose **Copy image** to put the framed version of an existing capture on the clipboard. While **Border** is on, new captures include the frame automatically. Toggle it off to return to the original. Your presets are saved between sessions. Borders are off by default when you launch snipd.
+
+## Build from source
+
+Use Node.js 22.12 or later. Run these commands from the repository root.
+
+```sh
+npm ci
+npm run check
+npm start
+```
+
+`npm run check` checks JavaScript syntax. Run `npm run dist` to build a Windows NSIS installer or a macOS DMG. Local Mac builds require an Apple Development signing identity. See [Mac signing and upgrade checks](docs/mac-builds.md) to keep Screen Recording access across local builds.

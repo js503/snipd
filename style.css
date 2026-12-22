@@ -42,7 +42,7 @@ body { margin: 0; }
   font-weight: 700;
   letter-spacing: -.07em;
 }
-.brand svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.brand svg { width: 22px; height: 22px; fill: currentColor; }
 .actions { display: flex; gap: 4px; padding-left: 9px; border-left: 1px solid var(--line); }
 button, kbd {
   border: 1px solid var(--line);
@@ -137,7 +137,7 @@ button[aria-pressed=true] { background: var(--selected); border-color: var(--acc
   box-shadow: inset 1px 1px #fff, inset -1px -1px var(--line);
   font-weight: 650;
 }
-.copy-toast svg { width: 23px; height: 23px; fill: none; stroke: var(--accent); stroke-width: 1.8; }
+.copy-toast svg { width: 23px; height: 23px; fill: var(--accent); }
 
 #dashboard-window-picker { width: min(600px, 90vw); padding: 0; }
 #dashboard-window-list { max-height: 48vh; overflow-y: auto; }
@@ -149,3 +149,35 @@ button[aria-pressed=true] { background: var(--selected); border-color: var(--acc
 .settings-section { display: grid; align-content: start; gap: 10px; min-height: 112px; }
 .settings-section select { padding: 4px; background: var(--key); color: var(--text); border: 1px solid var(--line); font: inherit; }
 .export-help { margin: 0; color: var(--muted); font-size: 12px; }
+
+/* Border controls */
+.panel{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;background:var(--surface);padding:11px;border:1px solid var(--line);box-shadow:3px 3px #0002;position:absolute;right:12px;top:10px;width:213px}
+.panel div{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600}.panel{width:268px;top:12px;gap:12px;padding:15px}
+.panel input:not([type=range]),#saved{min-width:0;flex:1;font:inherit;height:29px;background:var(--key);border:1px solid var(--line);padding:4px}
+.panel input[type=color]{max-width:34px;padding:1px;cursor:pointer}
+.panel input[type=range]{width:134px;padding:0}
+.panel label{width:44px}.panel output{width:41px;text-align:right}
+.panel .colors{justify-content:space-between;padding:0 4px}
+.panel .rule{border-top:1px solid #929099;padding-top:12px}
+#drop svg{vertical-align:middle;width:15px;height:15px}
+#notice{font-size:12px;color:var(--accent);min-height:16px}
+#hex{font-family:monospace}.panel strong{font-size:15px}
+.sw{width:20px;height:20px;padding:0;border-radius:50%;box-shadow:none;background:var(--c)!important}
+.sw.on{outline:2px solid #29283a;outline-offset:2px}
+.border-buttons { display:flex; gap:4px }
+.preview-bar { gap:10px; justify-content:flex-start }
+.preview-bar .border-buttons { margin-left:auto }
+.stage { position:relative }
+.stage:has(#border-panel:not([hidden])) { padding-right:294px }
+#border-panel { max-height:calc(100% - 24px); overflow:auto; z-index:1; right:12px }
+#border-panel input[type=range] { min-width:0; flex:1 }
+#border-panel #notice { overflow-wrap:anywhere }
+#border-panel button { white-space:nowrap }
+.editing .border-buttons,.editing #border-panel { display:none }
+.editing .stage:has(#border-panel) { padding-right:14px }
+@media print {
+  #border-panel { display:none }
+  .stage:has(#border-panel) { padding:0 }
+  #image { print-color-adjust:exact }
+}
+.panel .push { margin-left:auto }
